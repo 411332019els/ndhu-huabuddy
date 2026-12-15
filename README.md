@@ -1,4 +1,4 @@
-# 東華僑生小幫手 HuaBuddy
+# 東華僑伴 QiaoPal
 
 東華大學僑生、港澳生的雙語 AI 生活助理（期末專題）。
 
@@ -65,9 +65,9 @@ supabase functions deploy ask --no-verify-jwt
 > publishable／anon key 本來就是給瀏覽器用的，可以公開；資料安全靠 schema.sql 設定的權限保護。**Gemini 金鑰千萬不要放進 config.js 或任何網頁檔。**
 
 ### 6. 放上 GitHub Pages
-1. GitHub 建新 repo，例如 `ndhu-huabuddy`，把整個資料夾的檔案上傳（`supabase` 資料夾也可以一起放）
+1. GitHub 建新 repo，例如 `ndhu-qiaopal`（已經建好 `ndhu-huabuddy` 的話不用改），把整個資料夾的檔案上傳（`supabase` 資料夾也可以一起放）
 2. repo → **Settings → Pages** → Source 選 **Deploy from a branch**，Branch 選 `main`、`/ (root)` → Save
-3. 約 1 分鐘後網址是 `https://你的帳號.github.io/ndhu-huabuddy/`
+3. 約 1 分鐘後網址是 `https://你的帳號.github.io/你的repo名稱/`
 
 ### 7. 測試
 - 打開網站，左上角是綠點加「AI 已連線」→ 問「畢業要幾學分？我是馬來西亞中五生」

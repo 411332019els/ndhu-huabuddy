@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>東華僑生小幫手 HuaBuddy</title>
+<title>東華僑伴 QiaoPal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -12,13 +12,13 @@
 <header>
   <svg viewBox="0 0 620 160" aria-hidden="true"><path d="M0 160 L120 70 L190 110 L300 20 L400 95 L470 55 L620 130 L620 160Z" fill="#0a3f57"/><path d="M0 160 L90 115 L170 135 L260 90 L360 140 L460 105 L620 150 L620 160Z" fill="#083346"/><circle cx="520" cy="48" r="26" fill="#ff7a1a"/></svg>
   <div class="in">
-    <div><h1>東華僑生小幫手</h1><p>剛從海外來到花蓮？選課、學分、居留證、健保、打工、交通、志學街吃什麼——用你習慣的語言直接問。</p></div>
+    <div><h1>東華僑伴</h1><p>剛從海外來到花蓮？選課、學分、居留證、健保、打工、交通、志學街吃什麼——用你習慣的語言直接問。</p></div>
     <nav><a href="index.html" aria-current="page">學生端</a><a href="admin.html">知識庫管理</a></nav>
   </div>
 </header>
 <main class="layout">
   <div class="chat" aria-label="聊天">
-    <div class="top"><span class="dot" id="dot"></span><b>HuaBuddy</b><small id="mode">離線模式 · 關鍵字搜尋</small><span class="sp"></span>
+    <div class="top"><span class="dot" id="dot"></span><b>僑伴</b><small id="mode">離線模式 · 關鍵字搜尋</small><span class="sp"></span>
       <select id="who" class="pill" aria-label="我的身分"></select>
       <button class="pill" id="bi" type="button" aria-pressed="false">中英對照</button>
       <button class="pill" id="newc" type="button">新對話</button></div>
@@ -65,7 +65,7 @@ function showRef(id){cat="全部";term="";$("#s").value="";renderTabs();renderKB
 const log=$("#log"); let history=[], busy=false, bi=false;
 function userB(t){const d=document.createElement("div");d.className="m u";d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight}
 function botB(t){const d=document.createElement("div");d.className="m b";const x=document.createElement("div");x.className="tx";x.textContent=t;d.appendChild(x);log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
-function greet(){log.innerHTML="";history=[];botB("嗨！我是 HuaBuddy 👋 東華僑生的生活小幫手。\n可以用中文、English、Bahasa 或其他語言問我選課、學分、居留證、健保、打工、交通和志學街美食。")}
+function greet(){log.innerHTML="";history=[];botB("嗨！我是僑伴 👋 東華僑生的生活夥伴。\n可以用中文、English、Bahasa 或其他語言問我選課、學分、居留證、健保、打工、交通和志學街美食。")}
 greet(); $("#newc").onclick=greet;
 $("#who").innerHTML=IDS.map(x=>`<option>${esc(x)}</option>`).join("");
 $("#bi").onclick=()=>{bi=!bi;$("#bi").setAttribute("aria-pressed",bi);$("#bi").classList.toggle("on",bi)};
