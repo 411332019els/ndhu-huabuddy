@@ -39,14 +39,14 @@ Deno.serve(async (req) => {
   const kb = (Array.isArray(body.kb) ? body.kb : []).slice(0, 300);
   const glossary = (Array.isArray(body.glossary) ? body.glossary : []).slice(0, 100);
   const kbText = kb.map((k: any) =>
-    `[${clip(k.id, 20)}] (${clip(k.cat, 10)}｜適用：${(Array.isArray(k.tags) ? k.tags : ["全體"]).map((x: unknown) => clip(x, 10)).join("、")}｜查核日 ${clip(k.checked, 10)}) ${clip(k.t, 120)}：${clip(k.a, 2000)}`
-  ).join("\n").slice(0, 80000);
+    `[${clip(k.id, 20)}] (${clip(k.cat, 10)}｜適用：${(Array.isArray(k.tags) ? k.tags : ["全體"]).map((x: unknown) => clip(x, 10)).join("、")}｜查核日 ${clip(k.checked, 10)}) ${clip(k.t, 120)}：${clip(k.a, 2000)}${k.aen ? `\n   [English] ${clip(k.en, 120)}: ${clip(k.aen, 3000)}` : ""}`
+  ).join("\n").slice(0, 150000);
   const glossText = glossary.map((g: any) => `${clip(g[0], 40)} = ${clip(g[1], 80)}`).join("\n");
 
   const system = `你是「僑伴」，國立東華大學（花蓮）給僑生、港澳生的生活與學業助理。
 規則：
 1. 只能根據下面的「東華知識庫」回答。知識庫沒有的，誠實說目前沒有這筆資料，並建議問國際事務處（03-8905119，issa@gms.ndhu.edu.tw）；不要編造日期、金額、店名、電話。
-2. 用使用者提問的語言回答（中文一律繁體）。第一次出現的專有名詞，依「中英詞彙庫」在後面括號附上標準英文，例如：加退選（Add/Drop period）。${bilingual ? "\n   學生開啟了「中英對照」：先用繁體中文完整回答，再空一行用英文完整回答一次。" : ""}
+2. 用使用者提問的語言回答（中文一律繁體）。用英文回答時，優先採用知識庫裡的 [English] 版本內容與用詞。第一次出現的專有名詞，依「中英詞彙庫」在後面括號附上標準英文，例如：加退選（Add/Drop period）。${bilingual ? "\n   學生開啟了「中英對照」：先用繁體中文完整回答，再空一行用英文完整回答一次。" : ""}
 3. 提問者身分：${who || "未提供"}。優先使用適用標籤符合此身分或「全體」的知識，並提醒只適用特定身分的規定。
 4. 語氣親切像學長姐，簡潔，用短句或「• 」條列，不要用 Markdown 標題或 ** 粗體。
 5. 規定類資訊提醒以學校最新公告為準。

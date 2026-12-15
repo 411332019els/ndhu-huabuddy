@@ -53,8 +53,8 @@ function renderTabs(){const cs=["全部",...new Set(kbAll().map(k=>k.cat)),"中�
 function renderKB(hl){
   const t=term.trim().toLowerCase();
   if(cat==="中英詞彙庫"){const g=GLOSS.filter(([a,b])=>!t||(a+b).toLowerCase().includes(t));$("#list").innerHTML=`<div class="gl">${g.map(([a,b])=>`<div>${esc(a)}</div><div>${esc(b)}</div>`).join("")}</div>`;$("#count").textContent=`統一詞彙 ${g.length} 組：AI 回答時用這些標準譯名`;return}
-  const rows=kbAll().filter(k=>(cat==="全部"||k.cat===cat)&&(!t||(k.t+k.a+k.cat+k.en+(k.tags||[]).join("")).toLowerCase().includes(t)));
-  $("#list").innerHTML=rows.map(k=>{const h=hl&&hl.includes(k.id);const u=safeUrl(k.src);return`<details id="kb-${esc(k.id)}" class="${h?"hl":""}" ${h?"open":""}><summary><span>${esc(k.cat)}</span>${esc(k.t)}</summary>${k.en?`<div class="en">${esc(k.en)}</div>`:""}<p>${esc(k.a)}</p><div class="tg">${(k.tags||[]).map(x=>`<i>#${esc(x)}</i>`).join("")}<small>資料查核：${esc(k.checked||"—")}</small></div>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">資料來源 ↗</a>`:""}</details>`}).join("");
+  const rows=kbAll().filter(k=>(cat==="全部"||k.cat===cat)&&(!t||(k.t+k.a+k.cat+k.en+(k.aen||"")+(k.tags||[]).join("")).toLowerCase().includes(t)));
+  $("#list").innerHTML=rows.map(k=>{const h=hl&&hl.includes(k.id);const u=safeUrl(k.src);return`<details id="kb-${esc(k.id)}" class="${h?"hl":""}" ${h?"open":""}><summary><span>${esc(k.cat)}</span>${esc(k.t)}</summary>${k.en?`<div class="en">${esc(k.en)}</div>`:""}<p>${esc(k.a)}</p>${k.aen?`<details class="aen"><summary>English</summary><p>${esc(k.aen)}</p></details>`:""}<div class="tg">${(k.tags||[]).map(x=>`<i>#${esc(x)}</i>`).join("")}<small>資料查核：${esc(k.checked||"—")}</small></div>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">資料來源 ↗</a>`:""}</details>`}).join("");
   $("#count").textContent=`共 ${rows.length} 筆／全部 ${kbAll().length} 筆`;
 }
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cat=b.dataset.c;renderTabs();renderKB()});
@@ -103,7 +103,7 @@ async function ask(q){
     try{
       const {data,error}=await sb.functions.invoke(CONFIG.FUNCTION_NAME,{body:{
         question:q, history:history.slice(-8), who:$("#who").value, bilingual:bi,
-        kb:kbAll().map(k=>({id:k.id,cat:k.cat,t:k.t,en:k.en,a:k.a,tags:k.tags,checked:k.checked})), glossary:GLOSS
+        kb:kbAll().map(k=>({id:k.id,cat:k.cat,t:k.t,en:k.en,a:k.a,aen:k.aen,tags:k.tags,checked:k.checked})), glossary:GLOSS
       }});
       if(error||!data||!data.answer)throw error||new Error("empty");
       r=data;

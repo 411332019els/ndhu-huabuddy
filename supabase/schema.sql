@@ -57,3 +57,6 @@ grant select on public.kb to anon, authenticated;
 grant insert, update, delete on public.kb to authenticated;
 grant insert on public.logs to anon, authenticated;
 grant select, update, delete on public.logs to authenticated;
+
+-- 雙語知識庫：英文版內容
+alter table public.kb add column if not exists aen text default '';

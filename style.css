@@ -61,6 +61,7 @@ details a{font-size:13px}
 details .en{font-size:13px;color:var(--mute);margin-top:2px}
 .tg{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;margin:4px 0}.tg i{font-style:normal;background:var(--sea2);border-radius:999px;padding:1px 8px}.tg small{color:var(--mute);margin-inline-start:auto}
 .gl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);font-size:14px;background:var(--card);border-radius:12px;overflow:hidden}.gl div{padding:8px 12px;border-bottom:1px solid var(--line)}.gl div:nth-child(odd){font-weight:700}
+details.aen{background:transparent;border:0;padding:0;margin:4px 0}details.aen summary{font-size:13px;color:var(--sea);font-weight:500}details.aen p{color:var(--mute);font-size:14px}
 .count{font-size:13px;color:var(--mute);margin-top:6px}
 
 /* 管理端 */

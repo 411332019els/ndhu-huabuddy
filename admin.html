@@ -41,6 +41,7 @@
         <label>標題（學生會怎麼問）<input id="e-t" required maxlength="120"></label>
         <label>英文標題（雙語）<input id="e-en" maxlength="120"></label>
         <label>內容<textarea id="e-a" required maxlength="2000"></textarea></label>
+        <label>英文內容（English answer）<textarea id="e-aen" maxlength="3000"></textarea></label>
         <label>適用身分標籤（用頓號或逗號分隔：全體、新生、僑生、港澳生、中五生）<input id="e-tags" value="全體"></label>
         <label>資料來源網址<input id="e-src" type="url" placeholder="https://"></label>
         <div class="r"><button class="btn">儲存</button><button class="ghost" type="button" id="e-cancel">清空</button></div>
@@ -80,11 +81,11 @@ function render(){
   $("#cats").innerHTML=L.length?cc.map(([c,n])=>`<div class="row"><span>${esc(c)}</span><div class="tr"><i style="width:${n/mx*100}%"></i></div><em>${n} 則 (${pct(n,L.length)}%)</em></div>`).join(""):'<p class="empty">還沒有提問紀錄。到學生端問幾個問題就會出現。</p>';
   $("#gaps").innerHTML=gaps.length?gaps.slice(0,30).map(g=>`<div class="gapi"><p>${esc(g.q)}<br><small>${esc(g.who||"")} · ${esc(g.cat)} · ${g.found?"學生按了沒幫到":"知識庫找不到"} · ${esc(new Date(g.created_at).toLocaleString("zh-TW",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}))}</small></p><button type="button" class="pill" data-fill="${esc(g.id)}">補充知識</button><button type="button" class="pill" data-done="${esc(g.id)}">標記已處理</button></div>`).join(""):'<p class="empty">目前沒有待補的缺口 👍</p>';
   $("#kbcount").textContent=`共 ${all.length} 筆`;
-  $("#kbt").innerHTML=all.map(k=>`<tr><td>${esc(k.cat)}</td><td>${esc(k.t)}${k.edited?' <small style="color:var(--sun)">已修改</small>':""}<br><small class="msg">${esc((k.tags||[]).map(t=>"#"+t).join(" "))} · 查核 ${esc(k.checked||"—")}</small></td><td><button type="button" class="pill" data-ed="${esc(k.id)}">編輯</button> <button type="button" class="pill" data-del="${esc(k.id)}">刪除</button></td></tr>`).join("");
+  $("#kbt").innerHTML=all.map(k=>`<tr><td>${esc(k.cat)}</td><td>${esc(k.t)}${k.aen?"":' <small style="color:var(--mute)">缺英文</small>'}${k.edited?' <small style="color:var(--sun)">已修改</small>':""}<br><small class="msg">${esc((k.tags||[]).map(t=>"#"+t).join(" "))} · 查核 ${esc(k.checked||"—")}</small></td><td><button type="button" class="pill" data-ed="${esc(k.id)}">編輯</button> <button type="button" class="pill" data-del="${esc(k.id)}">刪除</button></td></tr>`).join("");
 }
 function fillForm(k,gapId,q){
   $("#e-id").value=k?k.id:"";$("#e-gap").value=gapId||"";$("#e-cat").value=k?k.cat:"其他";$("#e-t").value=k?k.t:(q||"");
-  $("#e-en").value=k?k.en||"":"";$("#e-a").value=k?k.a:"";$("#e-tags").value=k?(k.tags||["全體"]).join("、"):"全體";$("#e-src").value=k?k.src||"":"";
+  $("#e-en").value=k?k.en||"":"";$("#e-a").value=k?k.a:"";$("#e-aen").value=k?k.aen||"":"";$("#e-tags").value=k?(k.tags||["全體"]).join("、"):"全體";$("#e-src").value=k?k.src||"":"";
   $("#eftitle").textContent=k?"編輯知識":"新增知識";$("#ef").scrollIntoView({behavior:"smooth",block:"start"});$("#e-a").focus();
 }
 $("#e-cancel").onclick=()=>{fillForm(null);$("#e-msg").textContent=""};
@@ -104,7 +105,7 @@ $("#kbt").addEventListener("click",async e=>{
 $("#ef").addEventListener("submit",async e=>{
   e.preventDefault();
   const id=$("#e-id").value||"u"+Date.now().toString(36);
-  const row={id,cat:$("#e-cat").value,t:$("#e-t").value.trim(),en:$("#e-en").value.trim(),a:$("#e-a").value.trim(),
+  const row={id,cat:$("#e-cat").value,t:$("#e-t").value.trim(),en:$("#e-en").value.trim(),a:$("#e-a").value.trim(),aen:$("#e-aen").value.trim(),
     src:safeUrl($("#e-src").value.trim()),tags:$("#e-tags").value.split(/[,，、\s]+/).filter(Boolean).slice(0,6),checked:today(),deleted:false};
   const {error}=await sb.from("kb").upsert(row);
   if(error){$("#e-msg").textContent="儲存失敗："+error.message;return}
