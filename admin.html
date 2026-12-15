@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>知識庫管理｜東華僑生小幫手</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 620 160" aria-hidden="true"><path d="M0 160 L120 70 L190 110 L300 20 L400 95 L470 55 L620 130 L620 160Z" fill="#0a3f57"/><path d="M0 160 L90 115 L170 135 L260 90 L360 140 L460 105 L620 150 L620 160Z" fill="#083346"/><circle cx="520" cy="48" r="26" fill="#ff7a1a"/></svg>
+  <div class="in">
+    <div><h1>知識庫管理</h1><p>新增、更新、刪除知識；查看學生問了什麼、哪些問題答不出來。</p></div>
+    <nav><a href="index.html">學生端</a><a href="admin.html" aria-current="page">知識庫管理</a></nav>
+  </div>
+</header>
+<main>
+  <form class="edit login" id="login" hidden>
+    <h2>管理員登入</h2>
+    <label>Email<input id="em" type="email" autocomplete="username" required></label>
+    <label>密碼<input id="pw" type="password" autocomplete="current-password" required></label>
+    <div class="r"><button class="btn">登入</button></div>
+    <p class="msg" id="lmsg">帳號由組長在 Supabase → Authentication → Users 建立。</p>
+  </form>
+  <p class="msg" id="nocfg" hidden>還沒設定 Supabase：請先照 README 填好 config.js，後台才能使用。</p>
+
+  <div class="stack-col" id="app" hidden>
+    <div class="r" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span class="msg" id="me"></span><button class="ghost" id="out" type="button">登出</button></div>
+    <div class="stats" id="stats"></div>
+    <div class="cols">
+      <div class="adm"><h2>學生最常問哪一類</h2><p class="msg">最近 200 則提問</p><div class="cats" id="cats"></div></div>
+      <div class="adm"><h2>待補知識缺口</h2><p class="msg">AI 在知識庫找不到答案、或學生按「沒幫到」的問題</p><div class="gaps" id="gaps"></div></div>
+    </div>
+    <div class="cols">
+      <form class="edit" id="ef">
+        <h2 id="eftitle">新增知識</h2>
+        <input type="hidden" id="e-id"><input type="hidden" id="e-gap">
+        <label>分類<select id="e-cat"></select></label>
+        <label>標題（學生會怎麼問）<input id="e-t" required maxlength="120"></label>
+        <label>英文標題（雙語）<input id="e-en" maxlength="120"></label>
+        <label>內容<textarea id="e-a" required maxlength="2000"></textarea></label>
+        <label>適用身分標籤（用頓號或逗號分隔：全體、新生、僑生、港澳生、中五生）<input id="e-tags" value="全體"></label>
+        <label>資料來源網址<input id="e-src" type="url" placeholder="https://"></label>
+        <div class="r"><button class="btn">儲存</button><button class="ghost" type="button" id="e-cancel">清空</button></div>
+        <p class="msg" id="e-msg"></p>
+      </form>
+      <div class="adm"><h2>全部知識</h2><p class="msg">儲存一筆知識時，查核日會更新為今天（生命週期管理）。</p><p class="msg" id="kbcount"></p>
+        <div style="max-height:560px;overflow:auto"><table><thead><tr><th>分類</th><th>標題</th><th>動作</th></tr></thead><tbody id="kbt"></tbody></table></div></div>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="kb.js"></script>
+<script src="common.js"></script>
+<script>
+{
+let logs=[];
+$("#e-cat").innerHTML=CATS.map(c=>`<option>${esc(c)}</option>`).join("");
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+
+async function loadAll(){
+  await loadOverrides();
+  const {data,error}=await sb.from("logs").select("*").order("created_at",{ascending:false}).limit(200);
+  if(error){$("#me").textContent="讀取提問紀錄失敗："+error.message;logs=[]}else logs=data;
+  render();
+}
+function render(){
+  const all=kbAll(), L=logs;
+  const found=L.filter(l=>l.found).length, up=L.filter(l=>l.fb==="up").length, dn=L.filter(l=>l.fb==="down").length;
+  const gaps=L.filter(l=>(!l.found||l.fb==="down")&&!l.resolved);
+  const stale=all.filter(k=>!k.checked||(Date.now()-new Date(k.checked+"T00:00:00").getTime())/864e5>STALE_DAYS).length;
+  const added=Object.values(OVER).filter(v=>!v.deleted).length;
+  const st=[[all.length+" 筆",`知識條目（後台新增／修改 ${added} 筆）`,null],[L.length+" 則","學生提問總數",null],[pct(found,L.length)+"%","AI 找得到答案的比例",pct(found,L.length)],[pct(up,up+dn)+"%",`滿意度（👍 ${up}／👎 ${dn}）`,pct(up,up+dn)],[gaps.length+" 則","待補知識缺口",null],[stale+" 筆",`超過 ${STALE_DAYS} 天未查核`,null]];
+  $("#stats").innerHTML=st.map(([b,s,p])=>`<div class="stat"><b>${esc(b)}</b><span>${esc(s)}</span>${p===null?"":`<div class="bar"><i style="width:${p}%"></i></div>`}</div>`).join("");
+  const cc=CATS.map(c=>[c,L.filter(l=>l.cat===c).length]).sort((a,b)=>b[1]-a[1]); const mx=Math.max(1,...cc.map(x=>x[1]));
+  $("#cats").innerHTML=L.length?cc.map(([c,n])=>`<div class="row"><span>${esc(c)}</span><div class="tr"><i style="width:${n/mx*100}%"></i></div><em>${n} 則 (${pct(n,L.length)}%)</em></div>`).join(""):'<p class="empty">還沒有提問紀錄。到學生端問幾個問題就會出現。</p>';
+  $("#gaps").innerHTML=gaps.length?gaps.slice(0,30).map(g=>`<div class="gapi"><p>${esc(g.q)}<br><small>${esc(g.who||"")} · ${esc(g.cat)} · ${g.found?"學生按了沒幫到":"知識庫找不到"} · ${esc(new Date(g.created_at).toLocaleString("zh-TW",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}))}</small></p><button type="button" class="pill" data-fill="${esc(g.id)}">補充知識</button><button type="button" class="pill" data-done="${esc(g.id)}">標記已處理</button></div>`).join(""):'<p class="empty">目前沒有待補的缺口 👍</p>';
+  $("#kbcount").textContent=`共 ${all.length} 筆`;
+  $("#kbt").innerHTML=all.map(k=>`<tr><td>${esc(k.cat)}</td><td>${esc(k.t)}${k.edited?' <small style="color:var(--sun)">已修改</small>':""}<br><small class="msg">${esc((k.tags||[]).map(t=>"#"+t).join(" "))} · 查核 ${esc(k.checked||"—")}</small></td><td><button type="button" class="pill" data-ed="${esc(k.id)}">編輯</button> <button type="button" class="pill" data-del="${esc(k.id)}">刪除</button></td></tr>`).join("");
+}
+function fillForm(k,gapId,q){
+  $("#e-id").value=k?k.id:"";$("#e-gap").value=gapId||"";$("#e-cat").value=k?k.cat:"其他";$("#e-t").value=k?k.t:(q||"");
+  $("#e-en").value=k?k.en||"":"";$("#e-a").value=k?k.a:"";$("#e-tags").value=k?(k.tags||["全體"]).join("、"):"全體";$("#e-src").value=k?k.src||"":"";
+  $("#eftitle").textContent=k?"編輯知識":"新增知識";$("#ef").scrollIntoView({behavior:"smooth",block:"start"});$("#e-a").focus();
+}
+$("#e-cancel").onclick=()=>{fillForm(null);$("#e-msg").textContent=""};
+$("#gaps").addEventListener("click",async e=>{
+  const f=e.target.closest("[data-fill]"),d=e.target.closest("[data-done]");
+  if(f){const g=logs.find(l=>l.id===f.dataset.fill);if(g)fillForm(null,g.id,g.q)}
+  if(d){await sb.from("logs").update({resolved:true}).eq("id",d.dataset.done);loadAll()}
+});
+$("#kbt").addEventListener("click",async e=>{
+  const ed=e.target.closest("[data-ed]"),dl=e.target.closest("[data-del]");
+  if(ed)fillForm(kbAll().find(k=>k.id===ed.dataset.ed));
+  if(dl){if(dl.dataset.sure!=="1"){dl.dataset.sure="1";dl.textContent="再按一次確認";return}
+    const k=kbAll().find(x=>x.id===dl.dataset.del);
+    const {error}=await sb.from("kb").upsert({id:k.id,cat:k.cat,t:k.t,a:k.a,deleted:true});
+    $("#e-msg").textContent=error?"刪除失敗："+error.message:"已刪除";loadAll()}
+});
+$("#ef").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const id=$("#e-id").value||"u"+Date.now().toString(36);
+  const row={id,cat:$("#e-cat").value,t:$("#e-t").value.trim(),en:$("#e-en").value.trim(),a:$("#e-a").value.trim(),
+    src:safeUrl($("#e-src").value.trim()),tags:$("#e-tags").value.split(/[,，、\s]+/).filter(Boolean).slice(0,6),checked:today(),deleted:false};
+  const {error}=await sb.from("kb").upsert(row);
+  if(error){$("#e-msg").textContent="儲存失敗："+error.message;return}
+  const g=$("#e-gap").value; if(g)await sb.from("logs").update({resolved:true}).eq("id",g);
+  fillForm(null);$("#e-msg").textContent="已儲存，AI 下一次回答就會用到這筆知識。";loadAll();
+});
+
+async function showApp(session){
+  $("#login").hidden=!!session;$("#app").hidden=!session;
+  if(session){$("#me").textContent="已登入："+session.user.email;loadAll()}
+}
+if(!sb){$("#nocfg").hidden=false}
+else{
+  sb.auth.getSession().then(({data})=>showApp(data.session));
+  sb.auth.onAuthStateChange((_e,s)=>showApp(s));
+  $("#login").addEventListener("submit",async e=>{e.preventDefault();$("#lmsg").textContent="登入中…";
+    const {error}=await sb.auth.signInWithPassword({email:$("#em").value,password:$("#pw").value});
+    $("#lmsg").textContent=error?"登入失敗："+error.message:""});
+  $("#out").onclick=()=>sb.auth.signOut();
+}
+}
+</script>
+</body>
+</html>
