@@ -15,7 +15,11 @@ const kbAll = () => {
   const m = new Map(BASE.map(k => [k.id, { ...k, base: true }]));
   for (const [id, v] of Object.entries(OVER)) {
     if (v.deleted) m.delete(id);
-    else m.set(id, { ...(m.get(id) || {}), ...v, id, edited: true });
+    else {
+      const b = m.get(id);
+      const changed = !b || ["cat", "t", "en", "a", "aen", "src"].some(f => (v[f] || "") !== (b[f] || ""));
+      m.set(id, { ...(b || {}), ...v, id, edited: changed });
+    }
   }
   return [...m.values()];
 };

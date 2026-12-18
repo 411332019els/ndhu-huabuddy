@@ -90,3 +90,12 @@ details.aen{background:transparent;border:0;padding:0;margin:4px 0}details.aen s
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{text-align:start;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--mute);font-weight:500}
+
+/* 字數、個資提醒、頁尾 */
+.qmeta{display:flex;justify-content:space-between;gap:8px;padding:0 16px;font-size:12px;color:var(--mute)}
+.qc{margin-inline-start:auto}.qc.warn{color:var(--sun);font-weight:700}
+.piiw{color:#b84300;font-weight:700}
+.foot{background:var(--card);border-top:1px solid var(--line);margin-top:8px}
+.foot .in{max-width:1240px;margin:0 auto;padding:28px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px}
+.foot h3{margin:0 0 6px;font-size:15px}.foot p{margin:0;font-size:14px;color:var(--mute)}
+.adm-lock{max-width:520px;margin:40px auto;text-align:center}

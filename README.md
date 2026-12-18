@@ -5,6 +5,14 @@
 - `index.html`：學生端。依身分回答、中英對照、資料來源、你可能還想問、👍／👎、朗讀
 - `admin.html`：知識庫管理。登入後可新增／編輯／刪除知識，查看提問統計、問題分類、待補知識缺口、過期資料
 
+## 資安強化版更新步驟（2026/12/18）
+1. `git pull`
+2. Supabase → SQL Editor → 貼上 `supabase/security.sql` 全部內容 → Run（只要一次）
+3. `npx supabase functions deploy ask --no-verify-jwt`
+4. 網站按 Ctrl + Shift + R 測試
+
+資安設計細節見 `SECURITY.md`。
+
 ## 架構
 
 ```
